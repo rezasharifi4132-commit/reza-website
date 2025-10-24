@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>تکالیف 903 — وب‌اپلیکیشن</title>
+  <meta name="description" content="سامانهٔ سادهٔ بارگذاری و یادآوری تکالیف — تکالیف 903">
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;700;900&family=Baloo+2:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#f7fbff;--card:#ffffff;--muted:#6b7280;--accent:#f97316;--accent2:#06b6d4}
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:'Baloo 2','Vazirmatn',"Comic Sans MS",system-ui,-apple-system,Segoe UI,Roboto,Arial;direction:rtl;background:linear-gradient(180deg,#f0f9ff,#eef2ff);color:#0f1724}
+    a{color:var(--accent2)}
+    .wrap{max-width:980px;margin:24px auto;padding:18px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#7c3aed);display:flex;align-items:center;justify-content:center;color:white;font-weight:900;font-size:22px}
+    h1{margin:0;font-size:1.6rem}
+    p.lead{margin:6px 0 0;color:var(--muted)}
+
+    .grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:18px}
+    @media(min-width:880px){.grid{grid-template-columns:360px 1fr}}
+
+    .card{background:var(--card);padding:14px;border-radius:12px;box-shadow:0 6px 18px rgba(2,6,23,0.06)}
+    label{display:block;margin-bottom:6px;font-weight:700}
+    input,textarea,select{width:100%;padding:10px;border-radius:10px;border:1px solid #e6edf3;background:transparent;font-family:inherit}
+    .btn{display:inline-block;padding:10px 14px;border-radius:10px;background:var(--accent);color:white;font-weight:800;cursor:pointer}
+    .btn.ghost{background:transparent;border:1px dashed #ddd;color:var(--muted)}
+
+    .tasks{display:flex;flex-direction:column;gap:10px}
+    .task{display:flex;align-items:start;gap:12px;padding:12px;border-radius:10px;border:1px solid #f1f5f9;background:linear-gradient(180deg,#fff,#fbfcff)}
+    .task .title{font-weight:800}
+    .task .meta{color:var(--muted);font-size:0.9rem}
+    .small{font-size:0.82rem;color:var(--muted)}
+
+    footer{margin-top:20px;text-align:center;color:var(--muted);font-size:0.85rem}
+    footer .creator{font-size:0.75rem;opacity:0.8}
+
+    /* playful touches */
+    .badge{display:inline-block;padding:6px 8px;border-radius:999px;background:linear-gradient(90deg,#ffd7a8,#fca5a5);font-weight:800}
+
+    .file-list{margin-top:8px}
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">۹۰۳</div>
+        <div>
+          <h1>تکالیف 903</h1>
+          <p class="lead">سامانهٔ سادهٔ بارگذاری تکالیف، یادآوری و علامت‌گذاری توسط دانش‌آموزان</p>
+        </div>
+      </div>
+      <div>
+        <span class="badge">حالت: دانش‌آموزی</span>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- sidebar: ایجاد تکلیف و بارگذاری -->
+      <aside class="card">
+        <h3>افزودن تکلیف جدید</h3>
+        <div style="margin-top:10px">
+          <label>عنوان تکلیف</label>
+          <input id="title" placeholder="مثال: تمرین فصل ۴" />
+        </div>
+        <div style="margin-top:10px">
+          <label>توضیحات (اختیاری)</label>
+          <textarea id="desc" rows="3" placeholder="توضیحات کوتاه دربارهٔ تکلیف"></textarea>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px">
+          <div style="flex:1">
+            <label>مهلت</label>
+            <input id="due" type="date" />
+          </div>
+        </div>
+        <div style="margin-top:10px">
+          <label>بارگذاری فایل (اختیاری)</label>
+          <input id="file" type="file" />
+          <div class="file-list" id="fileList"></div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+          <button class="btn" id="addTask">افزودن & اعلان به کلاس</button>
+          <button class="btn ghost" id="notifyOnly">فقط اعلان (ارسال به همکلاسی‌ها)</button>
+        </div>
+
+        <hr style="margin:12px 0;border:none;border-top:1px dashed #eef2ff">
+        <div class="small">راهنما: دکمهٔ اعلان، از Notification API مرورگر استفاده می‌کند. برای دریافت اعلان‌ها، اجازهٔ ارسال اعلان را در مرورگر بدهید.</div>
+      </aside>
+
+      <!-- main: لیست تکالیف -->
+      <section>
+        <div class="card">
+          <h3>لیست تکالیف</h3>
+          <div style="margin-top:10px" class="small">هر دانش‌آموز می‌تواند جلوی هر تکلیف تیک بزند تا وضعیت انجام‌شده ذخیره شود.</div>
+          <div id="tasks" class="tasks" style="margin-top:12px"></div>
+        </div>
+
+        <div style="height:12px"></div>
+
+        <div class="card">
+          <h3>تنظیمات و اشتراک</h3>
+          <p class="small">این نسخه یک اپ سمت‌کلاینت است و برای اطلاع‌رسانی گروهی به همکلاسی‌ها گزینهٔ "کپی لینک اشتراک" وجود دارد. برای سیستم کامل نیاز به سرور یا سرویس پیام‌رسانی است.</p>
+          <div style="margin-top:8px;display:flex;gap:8px">
+            <button class="btn ghost" id="copyLink">کپی لینک اشتراک</button>
+            <button class="btn" id="requestPerm">درخواست اجازه اعلان</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div>© تکالیف 903</div>
+      <div class="creator">سازنده: رضا</div>
+    </footer>
+  </div>
+
+  <script>
+    // Simple client-side system using localStorage
+    const TASKS_KEY = 'takalif903_tasks_v1'
+
+    function readTasks(){
+      try{ return JSON.parse(localStorage.getItem(TASKS_KEY) || '[]') }catch(e){return []}
+    }
+    function saveTasks(tasks){ localStorage.setItem(TASKS_KEY, JSON.stringify(tasks)) }
+
+    function render(){
+      const container = document.getElementById('tasks'); container.innerHTML=''
+      const tasks = readTasks()
+      if(tasks.length===0){ container.innerHTML = '<div class="small">فعلاً تکلیفی اضافه نشده. اولین تکلیف را اضافه کن!</div>'; return }
+      tasks.forEach((t, idx)=>{
+        const el = document.createElement('div'); el.className='task'
+        const left = document.createElement('div');
+        const chk = document.createElement('input'); chk.type='checkbox'; chk.checked = !!t.done
+        chk.addEventListener('change', ()=>{ t.done = chk.checked; saveTasks(tasks); render(); })
+        left.appendChild(chk)
+
+        const body = document.createElement('div'); body.style.flex='1'
+        const title = document.createElement('div'); title.className='title'; title.textContent = t.title
+        const meta = document.createElement('div'); meta.className='meta';
+        meta.innerHTML = (t.due ? 'مهلت: '+t.due+' • ' : '') + (t.fileName ? ('فایل: '+t.fileName) : '') + (t.desc?('<br>'+t.desc):'')
+        body.appendChild(title); body.appendChild(meta)
+
+        const right = document.createElement('div'); right.style.textAlign='left';
+        const btn = document.createElement('button'); btn.className='btn ghost'; btn.textContent='حذف'; btn.addEventListener('click', ()=>{ if(confirm('حذف شود؟')){ tasks.splice(idx,1); saveTasks(tasks); render(); } })
+        right.appendChild(btn)
+
+        el.appendChild(left); el.appendChild(body); el.appendChild(right);
+        container.appendChild(el)
+      })
+    }
+
+    // Notifications
+    async function notify(title, body){
+      if(!('Notification' in window)) return
+      if(Notification.permission !== 'granted'){
+        try{ await Notification.requestPermission() }catch(e){}
+      }
+      if(Notification.permission === 'granted'){
+        new Notification(title, { body })
+      } else {
+        alert(title + '\n' + body)
+      }
+    }
+
+    document.getElementById('addTask').addEventListener('click', async ()=>{
+      const title = document.getElementById('title').value.trim() || 'بدون عنوان'
+      const desc = document.getElementById('desc').value.trim()
+      const due = document.getElementById('due').value
+      const fileInput = document.getElementById('file')
+      let fileName = ''
+      if(fileInput.files && fileInput.files[0]){
+        fileName = fileInput.files[0].name
+        // store file metadata only; files aren't uploaded in this client-only demo
+      }
+      const tasks = readTasks()
+      const task = { title, desc, due, fileName, created: new Date().toISOString(), done:false }
+      tasks.unshift(task)
+      saveTasks(tasks)
+      render()
+      await notify('تکلیف جدید: '+title, 'مهلت: '+(due||'—') )
+      alert('تکلیف اضافه شد و اعلان برای مرورگر ارسال شد (در صورت اجازه). برای اطلاع‌رسانی واقعی نیاز به سرور دارید.')
+      // clear inputs
+      document.getElementById('title').value=''; document.getElementById('desc').value=''; document.getElementById('file').value=''
+      document.getElementById('fileList').textContent = ''
+    })
+
+    document.getElementById('notifyOnly').addEventListener('click', async ()=>{
+      const title = document.getElementById('title').value.trim() || 'اعلان تکلیف'
+      const desc = document.getElementById('desc').value.trim()
+      await notify(title, desc || 'تکلیفی جدید اعلام شد')
+    })
+
+    document.getElementById('copyLink').addEventListener('click', ()=>{
+      const shareUrl = location.href
+      navigator.clipboard.writeText(shareUrl).then(()=>alert('لینک اشتراک کپی شد: ' + shareUrl)).catch(()=>alert('کپی ناموفق بود.'))
+    })
+
+    document.getElementById('requestPerm').addEventListener('click', async ()=>{
+      if(!('Notification' in window)){ alert('مرورگر شما از Notification API پشتیبانی نمی‌کند.'); return }
+      const p = await Notification.requestPermission()
+      alert('وضعیت اجازه اعلان: ' + p)
+    })
+
+    // show selected file name
+    document.getElementById('file').addEventListener('change', (e)=>{
+      const f = e.target.files[0]
+      document.getElementById('fileList').textContent = f ? ('فایل انتخاب شده: '+f.name) : ''
+    })
+
+    // initialize
+    render()
+  </script>
+</body>
+</html>
